@@ -19,8 +19,8 @@ const BENEFITS = [
   },
   {
     icon: "🧭",
-    title: "Tiedon siitä, mitä haluat.",
-    text: "Opit tunnistamaan, millaisessa suhteessa tunnet olosi hyväksi ja arvostetuksi, ja osaat sanoa tarpeesi ja rajasi ääneen.",
+    title: "Luottamusta itseesi tapailusuhteissa.",
+    text: "Opit ymmärtämään paremmin, mitä kaipaat suhteelta ja milloin tunnet olosi hyväksi ja arvostetuksi. Saat rohkeutta sanoa tarpeesi ja rajasi ääneen ja pysyä uskollisena itsellesi silloinkin, kun toinen tuntuu erityisen kiinnostavalta.",
   },
   {
     icon: "🛠",
@@ -319,6 +319,9 @@ const DatingReset = () => {
           </h2>
           <p className="text-base md:text-lg font-semibold leading-relaxed mb-2">
             Dating Reset · Early Bird -hinta 890{"\u00A0"}€
+            <span className="block text-sm md:text-base font-light text-gray-300">
+              Voimassa 20.12. asti
+            </span>
           </p>
           <p className="text-base md:text-lg font-light italic text-gray-300 mb-10">
             Voit maksaa myös kahdessa erässä (2{"\u00A0"}×{"\u00A0"}445{"\u00A0"}€).
