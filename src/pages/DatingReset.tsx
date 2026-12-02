@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 
 const CALENDLY_URL = "https://calendly.com/helmi-psykologipalveluvalo/15min-puhelu";
@@ -81,6 +81,57 @@ const INCLUDED_ITEMS = [
 
 // No-break space keeps the arrow from wrapping onto a line of its own on narrow phones
 const CTA_LABEL = "Varaa maksuton kartoituspuhelu\u00A0→";
+
+// Early Bird ends 20.12.2026 at 23:59:59 Finnish time (EET, UTC+2)
+const EARLY_BIRD_END = new Date("2026-12-20T23:59:59+02:00").getTime();
+
+const getTimeLeft = () => {
+  const diff = Math.max(0, EARLY_BIRD_END - Date.now());
+  return {
+    done: diff === 0,
+    days: Math.floor(diff / 86400000),
+    hours: Math.floor((diff / 3600000) % 24),
+    minutes: Math.floor((diff / 60000) % 60),
+    seconds: Math.floor((diff / 1000) % 60),
+  };
+};
+
+const EarlyBirdCountdown = () => {
+  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+
+  useEffect(() => {
+    const id = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  if (timeLeft.done) return null;
+
+  const units = [
+    { value: timeLeft.days, label: "päivää" },
+    { value: timeLeft.hours, label: "tuntia" },
+    { value: timeLeft.minutes, label: "minuuttia" },
+    { value: timeLeft.seconds, label: "sekuntia" },
+  ];
+
+  return (
+    <div className="mt-4 mb-6" aria-label="Early Bird -hintaa jäljellä">
+      <p className="text-sm uppercase tracking-widest text-[#d8cfae] mb-3">Early Bird -hintaa jäljellä</p>
+      <div className="flex justify-center gap-3 md:gap-4">
+        {units.map(({ value, label }) => (
+          <div
+            key={label}
+            className="min-w-[4.5rem] md:min-w-[5.5rem] rounded-lg border border-white/15 bg-white/5 px-2 py-3"
+          >
+            <div className="text-2xl md:text-3xl font-light tabular-nums">
+              {String(value).padStart(2, "0")}
+            </div>
+            <div className="text-xs md:text-sm font-light text-gray-300">{label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const DatingReset = () => {
   const pageUrl = window.location.href;
@@ -323,6 +374,7 @@ const DatingReset = () => {
               Voimassa 20.12. asti
             </span>
           </p>
+          <EarlyBirdCountdown />
           <p className="text-base md:text-lg font-light italic text-gray-300 mb-10">
             Voit maksaa myös kahdessa erässä (2{"\u00A0"}×{"\u00A0"}445{"\u00A0"}€).
           </p>
