@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
+import { usePageEngagement } from "@/hooks/usePageEngagement";
 import { Helmet } from "react-helmet-async";
 
 const CALENDLY_URL = "https://calendly.com/helmi-psykologipalveluvalo/15min-puhelu";
@@ -133,7 +135,22 @@ const EarlyBirdCountdown = () => {
   );
 };
 
+const VIDEO_MILESTONES = [25, 50, 75];
+
 const DatingReset = () => {
+  usePageEngagement("dating-reset");
+  const videoProgress = useRef(new Set<number>());
+  const onVideoTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const v = e.currentTarget;
+    if (!v.duration) return;
+    const pct = (v.currentTime / v.duration) * 100;
+    for (const m of VIDEO_MILESTONES) {
+      if (pct >= m && !videoProgress.current.has(m)) {
+        videoProgress.current.add(m);
+        track("video-progress", { percent: m });
+      }
+    }
+  };
   const pageUrl = window.location.href;
   const base = import.meta.env.BASE_URL;
   const heroImageUrl = `${base}lovable-uploads/IMG_5104.JPG`;
@@ -171,7 +188,7 @@ const DatingReset = () => {
       </Helmet>
 
       {/* Hero */}
-      <div className="relative h-[60vh] md:h-[80vh]">
+      <div data-section="hero" className="relative h-[60vh] md:h-[80vh]">
         <img
           src={heroImageUrl}
           alt="Dating Reset -ryhmävalmennus"
@@ -191,7 +208,7 @@ const DatingReset = () => {
       </div>
 
       {/* Intro */}
-      <div className={`${sectionClass} bg-white`}>
+      <div data-section="intro" className={`${sectionClass} bg-white`}>
         <div className={containerClass}>
           <h2 className={headingClass}>
             Toistuvatko samat kuviot tapailusuhteissasi? Haluatko tuntea itsesi hyväksi ja arvostetuksi ja
@@ -220,7 +237,7 @@ const DatingReset = () => {
           <p className="mb-8 text-base md:text-lg font-semibold leading-relaxed text-gray-900">
             Tarjoamme tämän mahdollisuuden nyt vain 8:lle henkilölle!
           </p>
-          <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="btn-elegant-dark">
+          <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" data-umami-event="cta-calendly" data-umami-event-position="intro" className="btn-elegant-dark">
             {CTA_LABEL}
           </a>
           <p className="mt-4 text-sm md:text-base font-light italic text-gray-600">
@@ -230,7 +247,7 @@ const DatingReset = () => {
       </div>
 
       {/* Do you recognise yourself */}
-      <div className={`${sectionClass} bg-[#f8f7f5]`}>
+      <div data-section="recognise" className={`${sectionClass} bg-[#f8f7f5]`}>
         <div className={containerClass}>
           <h2 className={headingClass}>Tunnistatko itsesi näistä?</h2>
           <ul className={listClass}>
@@ -245,7 +262,7 @@ const DatingReset = () => {
       </div>
 
       {/* What you get */}
-      <div className={`${sectionClass} bg-white`}>
+      <div data-section="benefits" className={`${sectionClass} bg-white`}>
         <div className={containerClass}>
           <h2 className={headingClass}>Mitä saat mukaasi</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8">
@@ -264,7 +281,7 @@ const DatingReset = () => {
       </div>
 
       {/* Who it is for */}
-      <div className={`${sectionClass} bg-[#f8f7f5]`}>
+      <div data-section="fit" className={`${sectionClass} bg-[#f8f7f5]`}>
         <div className={containerClass}>
           <h2 className={headingClass}>Kenelle Dating Reset on tehty? 💛</h2>
           <p className={textClass}>
@@ -286,7 +303,7 @@ const DatingReset = () => {
       </div>
 
       {/* Schedule */}
-      <div className={`${sectionClass} bg-white`}>
+      <div data-section="schedule" className={`${sectionClass} bg-white`}>
         <div className={containerClass}>
           <h2 className={headingClass}>Viisi tapaamista, yksi selkeä suunta</h2>
           <ol className="border-t border-gray-200">
@@ -308,7 +325,7 @@ const DatingReset = () => {
       </div>
 
       {/* Coaches */}
-      <div className={`${sectionClass} bg-[#f8f7f5]`}>
+      <div data-section="coaches" className={`${sectionClass} bg-[#f8f7f5]`}>
         <div className={containerClass}>
           <h2 className={`${headingClass} mb-8`}>Ohjaajinasi kaksi psykologia 🤍</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
@@ -327,6 +344,8 @@ const DatingReset = () => {
                 parisuhteiden toistuvat haasteet.{" "}
                 <a
                   href="https://www.instagram.com/ihmissuhdepsykologi/"
+                  data-umami-event="instagram-click"
+                  data-umami-event-coach="aino"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={linkClass}
@@ -350,6 +369,8 @@ const DatingReset = () => {
                 sekä ryhmätyöskentely.{" "}
                 <a
                   href="https://www.instagram.com/psykologihelmi/"
+                  data-umami-event="instagram-click"
+                  data-umami-event-coach="helmi"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={linkClass}
@@ -363,7 +384,7 @@ const DatingReset = () => {
       </div>
 
       {/* Join */}
-      <div className="w-full bg-[#131313] py-16 md:py-20 text-white">
+      <div data-section="join" className="w-full bg-[#131313] py-16 md:py-20 text-white">
         <div className={`${containerClass} text-center`}>
           <h2 className="text-2xl md:text-3xl font-light mb-8 tracking-wide">
             Lähde mukaan ensimmäiseen ryhmään – vain 8 paikkaa jaossa 💌
@@ -405,7 +426,7 @@ const DatingReset = () => {
             ryhmästä ja pohtia yhdessä psykologin kanssa, sopiiko Dating Reset sinulle. Päätät
             osallistumisesta vasta puhelun jälkeen, eli puhelu ei sido sinua mihinkään.
           </p>
-          <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="btn-elegant-solid-light">
+          <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" data-umami-event="cta-calendly" data-umami-event-position="join" className="btn-elegant-solid-light">
             {CTA_LABEL}
           </a>
           <p className="mt-6 text-sm md:text-base font-light italic text-gray-400">
@@ -415,7 +436,7 @@ const DatingReset = () => {
       </div>
 
       {/* Video */}
-      <div className={`${sectionClass} bg-white`}>
+      <div data-section="video" className={`${sectionClass} bg-white`}>
         <div className={containerClass}>
           <video
             className="w-full aspect-video bg-black"
@@ -424,12 +445,15 @@ const DatingReset = () => {
             preload="none"
             poster={videoPosterUrl}
             aria-label="Dating Reset -esittelyvideo"
+            onPlay={() => track("video-play")}
+            onTimeUpdate={onVideoTimeUpdate}
+            onEnded={() => track("video-complete")}
           >
             <source src={videoUrl} type="video/mp4" />
             <a href={videoUrl}>Katso Dating Reset -esittelyvideo</a>
           </video>
           <div className="mt-8 text-center">
-            <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="btn-elegant-dark">
+            <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" data-umami-event="cta-calendly" data-umami-event-position="video" className="btn-elegant-dark">
               {CTA_LABEL}
             </a>
           </div>
@@ -437,7 +461,7 @@ const DatingReset = () => {
       </div>
 
       {/* Footer */}
-      <div className="w-full bg-[#131313] py-8 border-t border-gray-800">
+      <div data-section="footer" className="w-full bg-[#131313] py-8 border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 flex justify-center md:justify-start">
           <p className="text-sm text-gray-400">© Aino Pekkarinen 2026</p>
         </div>
